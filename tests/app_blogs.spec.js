@@ -1,4 +1,6 @@
 import { test, expect, describe, beforeEach } from '@playwright/test';
+import { login, createBlog } from './helper.js';
+
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
@@ -25,20 +27,30 @@ describe('Blog app', () => {
   })
   describe('Login', () => {
     test('user can login', async ({ page }) => {
-      await page.getByTestId('username').fill('testuser');
-      await page.getByTestId('password').fill('PasswordTest123');
-      await page.getByTestId('login-button').click();
+      await login(page, 'testuser', 'PasswordTest123');
       await expect(page.getByTestId('main-content')).toBeVisible();
     })
 
     test('fails with wrong credentials', async ({ page }) => {
-      await page.getByTestId('username').fill('testuser');
-      await page.getByTestId('password').fill('wrong');
-      await page.getByTestId('login-button').click();
+      await login(page, 'testuser', 'wrongpassword');
       const notification = await page.getByTestId('notification');
       const errorDiv = await notification.locator('.error');
       await expect(errorDiv).toBeVisible();
       await expect(errorDiv).toContainText('invalid username or password');
     })
   })
+
+  // suite for testing blog creation and other functionalities when logged in
+  describe('When logged in', () => {
+    beforeEach(async ({ page }) => {
+      await login(page, 'testuser', 'PasswordTest123');
+    });
+
+    // Test for creating a new blog
+    test('A blog can be created', async ({ page }) => {
+      await createBlog(page, 'Test Blog Title', 'Test Author', 'http://testblog.com');
+      const blogList = await page.getByTestId('blog-list');
+      await expect(blogList).toContainText('Test Blog Title');
+    })
+  });
 })
