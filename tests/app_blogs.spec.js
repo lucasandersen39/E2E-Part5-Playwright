@@ -17,6 +17,6 @@ describe('Blog app', () => {
     await page.getByTestId('username').fill('Lucas');
     await page.getByTestId('password').fill('asdfwe');
     await page.getByTestId('login-button').click();
-    await expect(page.getByTestId('logout-button')).toBeVisible();
+    await expect(page.getByTestId('main-content')).toBeVisible();
   })
 })
