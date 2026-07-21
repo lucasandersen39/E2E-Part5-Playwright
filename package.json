@@ -1,0 +1,17 @@
+{
+  "name": "e2e-part5-playwright",
+  "version": "1.0.0",
+  "description": "testing E2E",
+  "license": "MIT",
+  "author": "Lucas Andersen",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "@types/node": "^26.1.1"
+  }
+}
