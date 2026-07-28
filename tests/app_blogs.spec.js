@@ -1,5 +1,5 @@
 import { test, expect, describe, beforeEach } from '@playwright/test';
-import { login, createBlog } from './helper.js';
+import { login, createBlog, selectOrderedBlogs } from './helper.js';
 
 
 describe('Blog app', () => {
@@ -159,5 +159,42 @@ describe('Blog app', () => {
       await page.getByRole('button', { name: 'save' }).click();
       await expect(page.getByTestId('blog-list')).toContainText('Updated Blog Title');
     })
+
+
+    // Test for checking the order of blogs based on likes
+    test('Blogs are ordered by likes', async ({ page }) => {
+      await createBlog(page, 'Least Liked Blog', 'Author A', 'http://leastliked.com');
+      await createBlog(page, 'Most Liked Blog', 'Author B', 'http://mostliked.com');
+
+      const leastLikedBlog = page.locator('.blog').filter({
+        has: page.getByTestId('blog-title-Least Liked Blog')
+      });
+      const mostLikedBlog = page.locator('.blog').filter({
+        has: page.getByTestId('blog-title-Most Liked Blog')
+      });
+
+      await leastLikedBlog.getByRole('button', { name: 'view' }).click();
+      await leastLikedBlog.locator('.blog-likes').getByRole('button', { name: 'like' }).click();
+
+      await mostLikedBlog.getByRole('button', { name: 'view' }).click();
+      await mostLikedBlog.locator('.blog-likes').getByRole('button', { name: 'like' }).click();
+      // Wait for the first like to be reflected before clicking again
+      await expect(mostLikedBlog.locator('.blog-likes')).toContainText('Likes: 1');
+      await mostLikedBlog.locator('.blog-likes').getByRole('button', { name: 'like' }).click();
+      await expect(mostLikedBlog.locator('.blog-likes')).toContainText('Likes: 2');
+
+      // Obtener el segundo elemento del blog e imprimir el html
+      const html = await page.locator('.blog').nth(1).evaluate(el => el.outerHTML);
+      console.log('BLOG HTML:', html);
+
+      await selectOrderedBlogs(page, 'likes');
+      await expect(page.getByTestId('blog-list').locator('.blog')).toHaveCount(2);
+
+      const blogs = await page.getByTestId('blog-list').locator('.blog').allTextContents();
+      expect(blogs[0]).toContain('Most Liked Blog');
+      expect(blogs[1]).toContain('Least Liked Blog');
+    });
+
   });
+
 })

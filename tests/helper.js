@@ -15,4 +15,11 @@ const createBlog = async (page, title, author, url) => {
   await page.getByTestId(`blog-title-${title}`).waitFor();
 }
 
-export { login, createBlog };
+const selectOrderedBlogs = async (page, value) => {
+  const containerSelect = await page.getByTestId('order-by-select');
+  const selectElement = await containerSelect.locator('select');
+  await selectElement.selectOption(value);
+
+}
+
+export { login, createBlog, selectOrderedBlogs };
