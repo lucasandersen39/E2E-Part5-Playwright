@@ -6,11 +6,13 @@ const login = async (page, username, password) => {
 }
 
 const createBlog = async (page, title, author, url) => {
-  await page.getByRole('button', { name: 'Create new blog' }).click();
+  const btnCreate = await page.getByTestId('blog-form-toggle').click();
+
   await page.getByTestId('title-input').fill(title);
   await page.getByTestId('author-input').fill(author);
   await page.getByTestId('url-input').fill(url);
   await page.getByTestId('submit-blog-button').click();
+  await page.getByTestId('blog-list').waitFor();
 }
 
 export { login, createBlog };

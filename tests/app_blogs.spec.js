@@ -3,6 +3,7 @@ import { login, createBlog } from './helper.js';
 
 
 describe('Blog app', () => {
+  test.describe.configure({ mode: 'serial' });
   beforeEach(async ({ page, request }) => {
     // Database reset
     await request.post('http://localhost:3001/api/testing/reset')
@@ -51,6 +52,29 @@ describe('Blog app', () => {
       await createBlog(page, 'Test Blog Title', 'Test Author', 'http://testblog.com');
       const blogList = await page.getByTestId('blog-list');
       await expect(blogList).toContainText('Test Blog Title');
+    })
+
+    // Test for update blog information
+    test('A blog can be updated', async ({ page }) => {
+      await createBlog(page, 'Initial Blog Title', 'Initial Author', 'http://initialblog.com');
+
+      const blogItem = await page.getByTestId(`blog-title-Initial Blog Title`);
+      const viewButton = blogItem.getByRole('button', { name: 'view' });
+      if (await viewButton.isVisible()) {
+        await viewButton.click();
+      }
+      await blogItem.getByRole('button', { name: 'Edit' }).click();
+
+      const titleInput = await page.getByTestId('title-input');
+      const authorInput = await page.getByTestId('author-input');
+      const urlInput = await page.getByTestId('url-input');
+
+      await expect(titleInput).toHaveValue('Initial Blog Title');
+      await expect(authorInput).toHaveValue('Initial Author');
+      await expect(urlInput).toHaveValue('http://initialblog.com');
+      await page.getByTestId('title-input').fill('Updated Blog Title');
+      await page.getByRole('button', { name: 'save' }).click();
+      await expect(page.getByTestId('blog-list')).toContainText('Updated Blog Title');
     })
   });
 })
