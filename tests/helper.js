@@ -12,7 +12,7 @@ const createBlog = async (page, title, author, url) => {
   await page.getByTestId('author-input').fill(author);
   await page.getByTestId('url-input').fill(url);
   await page.getByTestId('submit-blog-button').click();
-  await page.getByTestId('blog-list').waitFor();
+  await page.getByTestId(`blog-title-${title}`).waitFor();
 }
 
 export { login, createBlog };
